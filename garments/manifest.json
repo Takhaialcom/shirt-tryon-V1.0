@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "garments": [
+    {
+      "id": "navy-emblem",
+      "name": "Navy Emblem Tee",
+      "image": "garments/navy-emblem.png",
+      "anchors": {
+        "shoulderL": [
+          0.25,
+          0.14482758620689656
+        ],
+        "shoulderR": [
+          0.75,
+          0.14482758620689656
+        ],
+        "sleeveL": [
+          0.12734375,
+          0.3758620689655172
+        ],
+        "sleeveR": [
+          0.87265625,
+          0.3758620689655172
+        ],
+        "hipL": [
+          0.25,
+          0.896551724137931
+        ],
+        "hipR": [
+          0.75,
+          0.896551724137931
+        ]
+      },
+      "armpit": 0.3
+    },
+    {
+      "id": "breton-stripe",
+      "name": "Breton Stripe Tee",
+      "image": "garments/breton-stripe.png",
+      "anchors": {
+        "shoulderL": [
+          0.25,
+          0.14482758620689656
+        ],
+        "shoulderR": [
+          0.75,
+          0.14482758620689656
+        ],
+        "sleeveL": [
+          0.12734375,
+          0.3758620689655172
+        ],
+        "sleeveR": [
+          0.87265625,
+          0.3758620689655172
+        ],
+        "hipL": [
+          0.25,
+          0.896551724137931
+        ],
+        "hipR": [
+          0.75,
+          0.896551724137931
+        ]
+      },
+      "armpit": 0.3
+    },
+    {
+      "id": "sunset-graphic",
+      "name": "Sunset Graphic Tee",
+      "image": "garments/sunset-graphic.png",
+      "anchors": {
+        "shoulderL": [
+          0.25,
+          0.14482758620689656
+        ],
+        "shoulderR": [
+          0.75,
+          0.14482758620689656
+        ],
+        "sleeveL": [
+          0.12734375,
+          0.3758620689655172
+        ],
+        "sleeveR": [
+          0.87265625,
+          0.3758620689655172
+        ],
+        "hipL": [
+          0.25,
+          0.896551724137931
+        ],
+        "hipR": [
+          0.75,
+          0.896551724137931
+        ]
+      },
+      "armpit": 0.3
+    },
+    {
+      "id": "olive-pocket",
+      "name": "Olive Pocket Tee",
+      "image": "garments/olive-pocket.png",
+      "anchors": {
+        "shoulderL": [
+          0.25,
+          0.14482758620689656
+        ],
+        "shoulderR": [
+          0.75,
+          0.14482758620689656
+        ],
+        "sleeveL": [
+          0.12734375,
+          0.3758620689655172
+        ],
+        "sleeveR": [
+          0.87265625,
+          0.3758620689655172
+        ],
+        "hipL": [
+          0.25,
+          0.896551724137931
+        ],
+        "hipR": [
+          0.75,
+          0.896551724137931
+        ]
+      },
+      "armpit": 0.3
+    }
+  ]
+}
