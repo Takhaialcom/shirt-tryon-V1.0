@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Network test · Try-On</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    html, body { overflow:auto; }
+    main { max-width:640px; margin:0 auto; padding:18px; }
+    h1 { font-size:20px; margin:4px 0 6px; } p { color:var(--mute); font-size:13px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; margin:12px 0; }
+    td { padding:8px 6px; border-bottom:1px solid #2a2b30; vertical-align:top; }
+    td:first-child { color:#ddd; } .ok { color:#7ee787; } .bad { color:#ff8a80; } .na { color:#888; }
+    pre { white-space:pre-wrap; word-break:break-all; background:#0d0e10; padding:10px; border-radius:8px; font-size:12px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Network test</h1>
+  <p>Checks every file the try-on downloads, straight from the network (no saved copies). Run it on Wi-Fi and on mobile data and compare.</p>
+  <div class="row"><button id="run" class="primary">Run test</button><button id="copy">Copy results</button><a class="button" href="index.html">Back</a></div>
+  <table id="out"></table>
+  <pre id="advice" hidden></pre>
+</main>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const sig = {
+  wasm: (b) => b[0] === 0 && b[1] === 0x61 && b[2] === 0x73 && b[3] === 0x6d,
+  model: (b) => { for (let i = 0; i < 7; i++) if (b[i] === 0x50 && b[i + 1] === 0x4b) return true; return false; },
+  any: () => true,
+};
+const tests = [
+  ['Site page', 'index.html', 'any', true],
+  ['Engine runtime (.wasm, 15 MB)', 'vendor/mediapipe/wasm/vision_wasm_internal.wasm', 'wasm', true],
+  ['Model on your site (.task)', 'models/pose_landmarker_lite.task', 'model', false],
+  ['Model copy on your site (.bin)', 'models/pose_landmarker_lite.bin', 'model', false],
+];
+const gh = location.hostname.match(/^([^.]+)\.github\.io$/i);
+if (gh) {
+  const seg = location.pathname.split('/').filter(Boolean)[0];
+  const repo = seg && !seg.includes('.') ? seg : `${gh[1]}.github.io`;
+  tests.push(['Model via jsDelivr (your repo)', `https://cdn.jsdelivr.net/gh/${gh[1]}/${repo}@main/models/pose_landmarker_lite.task`, 'model', false]);
+}
+tests.push(['Model from Google', 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task', 'model', false]);
+
+async function probe(url, kind) {
+  const t0 = performance.now(), ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 30000);
+  try {
+    const res = await fetch(url, { cache: 'no-store', signal: ctl.signal });
+    if (!res.ok) return { ok: false, msg: `HTTP ${res.status}` };
+    const b = new Uint8Array(await res.arrayBuffer());
+    const ms = Math.round(performance.now() - t0), mb = (b.length / 1e6).toFixed(2);
+    if (!sig[kind](b)) {
+      const head = new TextDecoder().decode(b.subarray(0, 300)).toLowerCase();
+      const page = head.includes('<html') || head.includes('<!doctype');
+      return { ok: false, msg: page ? `got a web page (${mb} MB): blocked or Wi-Fi login page` : `wrong file content (${mb} MB)` };
+    }
+    return { ok: true, msg: `${mb} MB in ${(ms / 1000).toFixed(1)} s` };
+  } catch (e) {
+    return { ok: false, msg: e.name === 'AbortError' ? 'timed out (30 s)' : `network error (${e.message || e.name})` };
+  } finally { clearTimeout(timer); }
+}
+
+let lines = [];
+$('run').onclick = async () => {
+  $('run').disabled = true; $('advice').hidden = true;
+  const out = $('out'); out.innerHTML = '';
+  const conn = navigator.connection?.effectiveType ? ` · ${navigator.connection.type ?? ''} ${navigator.connection.effectiveType}` : '';
+  lines = [`${new Date().toISOString()}${conn}`, navigator.userAgent];
+  const results = {};
+  for (const [name, url, kind, required] of tests) {
+    const tr = out.insertRow(); tr.insertCell().textContent = name; const td = tr.insertCell(); td.textContent = 'testing…'; td.className = 'na';
+    const r = await probe(url, kind);
+    const missing = !r.ok && /HTTP 404/.test(r.msg) && !required;
+    td.textContent = missing ? 'not uploaded (optional)' : (r.ok ? '✓ ' : '✗ ') + r.msg;
+    td.className = missing ? 'na' : r.ok ? 'ok' : 'bad';
+    results[name] = r; lines.push(`${name}: ${td.textContent}`);
+  }
+  const anyModel = Object.entries(results).some(([k, r]) => k.startsWith('Model') && r.ok);
+  const advice = [];
+  if (!results['Engine runtime (.wasm, 15 MB)'].ok) advice.push('This network blocks the engine runtime (.wasm). The try-on can\'t run here; the network (router or provider filter) must allow it.');
+  if (!anyModel) advice.push('No source could deliver the pose model on this network. Upload a copy of the model renamed to .bin (models/pose_landmarker_lite.bin) and test again; filters often block ".task" but allow ".bin".');
+  else if (!results['Model on your site (.task)']?.ok) advice.push('Your own .task file is blocked or missing on this network, but another source works, so the try-on will still load.');
+  if (!advice.length) advice.push('Everything downloads fine on this network.');
+  $('advice').textContent = advice.join('\n\n'); $('advice').hidden = false; lines.push('', ...advice);
+  $('run').disabled = false;
+};
+$('copy').onclick = () => navigator.clipboard?.writeText(lines.join('\n')).then(() => alert('Copied'), () => alert('Select and copy the text instead'));
+</script>
+</body>
+</html>

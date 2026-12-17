@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#111214">
+  <title>Shirt Try-On</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <canvas id="debug"></canvas>
+    <video id="video" playsinline muted autoplay></video>
+  </main>
+
+  <header id="topbar">
+    <div id="status" class="chip">Ready</div>
+    <div class="spacer"></div>
+    <button id="btnFlip" class="icon" title="Switch camera" aria-label="Switch camera" hidden>⟲</button>
+    <button id="btnSnap" class="icon" title="Take photo" aria-label="Take photo" hidden>◉</button>
+    <button id="btnSettings" class="icon" title="Fit settings" aria-label="Fit settings">⚙</button>
+  </header>
+
+  <div id="hint" class="toast" hidden></div>
+  <div id="engineCard" class="engine-card" hidden><i class="spin"></i><span>Loading…</span></div>
+  <div id="engineError" class="engine-card error-card" hidden>
+    <div><b>Pose detection couldn't start</b><pre></pre>
+      <div class="row"><button id="btnEngineRetry" class="primary">Retry</button><a class="button" href="check.html" target="_blank">Network test</a></div></div>
+  </div>
+
+  <nav id="carousel" aria-label="Shirts"></nav>
+
+  <section id="settings" class="sheet" hidden>
+    <h2>Fit</h2>
+    <label>Size <output id="o_size"></output><input id="s_size" type="range" min="0.8" max="1.35" step="0.01"></label>
+    <label>Length <output id="o_length"></output><input id="s_length" type="range" min="0.75" max="1.3" step="0.01"></label>
+    <label>Vertical position <output id="o_offsetY"></output><input id="s_offsetY" type="range" min="-0.3" max="0.3" step="0.01"></label>
+    <label>Lighting match <output id="o_shade"></output><input id="s_shade" type="range" min="0" max="1" step="0.05"></label>
+    <label>Min sleeve angle (°) <output id="o_minSleeveAngle"></output><input id="s_minSleeveAngle" type="range" min="0" max="45" step="1"></label>
+    <h2 style="margin-top:18px">Realism</h2>
+    <label class="row"><input id="s_bodyFit" type="checkbox"> Fit to my body shape</label>
+    <label>Fit looseness <output id="o_fitEase"></output><input id="s_fitEase" type="range" min="0.95" max="1.25" step="0.01"></label>
+    <label>Drape (0 = slim fit, 1 = regular fit) <output id="o_drape"></output><input id="s_drape" type="range" min="0" max="1" step="0.05"></label>
+    <label class="row"><input id="s_neckOcclusion" type="checkbox"> Neck in front of collar</label>
+    <label>Neckline depth <output id="o_neckDepth"></output><input id="s_neckDepth" type="range" min="0.6" max="1.6" step="0.05"></label>
+    <label>Body shading (3D look) <output id="o_ao"></output><input id="s_ao" type="range" min="0" max="1" step="0.05"></label>
+    <label>Fabric folds from camera <output id="o_wrinkles"></output><input id="s_wrinkles" type="range" min="0" max="1" step="0.05"></label>
+    <label class="row"><input id="s_occlusion" type="checkbox"> Arms in front of shirt (occlusion)</label>
+    <label class="row"><input id="s_debug" type="checkbox"> Show tracking skeleton</label>
+    <label class="row">Pose model
+      <select id="s_model"><option value="lite">Lite (fastest)</option><option value="full">Full (more accurate)</option></select>
+    </label>
+    <div class="row buttons">
+      <button id="btnEngine">Restart detection</button>
+      <button id="btnReset">Reset</button>
+      <a class="button" href="calibrate.html">Add a shirt…</a>
+      <button id="btnClose" class="primary">Done</button>
+    </div>
+  </section>
+
+  <section id="start" class="overlay">
+    <div class="card">
+      <h1>Virtual Shirt Try-On</h1>
+      <p>Stand 1.5–2 m from the camera so your shoulders and hips are visible. Everything runs on your device; no video is uploaded.</p>
+      <button id="btnStart" class="primary big">Start camera</button>
+      <button id="btnDemo" class="big">Try demo (no camera)</button>
+      <p id="startError" class="error" hidden></p>
+      <details id="diag" hidden><summary>Technical details</summary><pre></pre><button id="btnCopyDiag">Copy details</button></details>
+    </div>
+  </section>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
